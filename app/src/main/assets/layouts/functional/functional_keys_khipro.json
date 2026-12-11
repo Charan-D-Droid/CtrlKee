@@ -10,6 +10,7 @@
   ],
   [
     { "label": "symbol_alpha", "width": 0.15 },
+    { "label": "ctrl" },
     { "$": "variation_selector",
       "default":  { "label": "comma" },
       "email":    { "label": "@", "groupId": 1, "type": "function" },
