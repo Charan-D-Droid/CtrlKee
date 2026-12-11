@@ -32,7 +32,7 @@ public final class FlickCandidates {
     private static final float TEXT_SIZE_RATIO = 0.6f;
     /** Single words are shrunk to this many key widths, multi-word phrases may be wider. */
     private static final float MAX_WORD_WIDTH_RATIO = 1.0f;
-    private static final float MAX_PHRASE_WIDTH_RATIO = 2.6f;
+    private static final float MAX_PHRASE_WIDTH_RATIO = 3.2f;
     private static final float MIN_GAP_PX = 6f;
 
     // key letter (lower case) -> candidate, in ranking order

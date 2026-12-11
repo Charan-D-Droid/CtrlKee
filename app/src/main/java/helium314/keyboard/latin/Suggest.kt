@@ -441,7 +441,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
         private const val MAX_PHRASE_STARTS = 4
         private const val PHRASE_BUDGET_NANOS = 40_000_000L // 40 ms
-        private const val MAX_PHRASE_WORDS = 3
+        private const val MAX_PHRASE_WORDS = 2
         private const val PHRASE_CANDIDATES = 3
 
         // Close to -2**31
