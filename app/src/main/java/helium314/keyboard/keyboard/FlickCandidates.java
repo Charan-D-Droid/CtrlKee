@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import helium314.keyboard.keyboard.internal.KeyDrawParams;
+import helium314.keyboard.latin.Dictionary;
 import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 
@@ -123,6 +124,8 @@ public final class FlickCandidates {
     }
 
     private static boolean swapIfChanged() {
+        // the user's own words are drawn first, so they are not hidden by an overlapping dictionary word (stable sort)
+        sScratchRanking.sort((a, b) -> Boolean.compare(isLearned(sScratch.get(b)), isLearned(sScratch.get(a))));
         boolean same = sScratch.size() == sCandidates.size() && sScratchRanking.equals(sRanking);
         for (int i = 0; same && i < sScratch.size(); i++) {
             same = sScratch.keyAt(i) == sCandidates.keyAt(i)
@@ -140,6 +143,10 @@ public final class FlickCandidates {
         }
         sRanking.addAll(sScratchRanking);
         return true;
+    }
+
+    private static boolean isLearned(@NonNull final SuggestedWordInfo info) {
+        return info.mSourceDict != null && info.mSourceDict.mDictType.equals(Dictionary.TYPE_USER_HISTORY);
     }
 
     /** The candidate shown above the key with this code (works for upper and lower case keys). */
