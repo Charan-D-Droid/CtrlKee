@@ -9,11 +9,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"
     tools:ignore="MissingTranslation">
     <!-- Name of Android spell checker service. The app name should not be translated. -->
-    <string name="spell_checker_service_name">HeliBoard Spell Checker</string>
+    <string name="spell_checker_service_name">CtrlKee Spell Checker</string>
     <!-- Title for IME settings screen. The app name should not be translated. -->
-    <string name="ime_settings">HeliBoard Settings</string>
+    <string name="ime_settings">CtrlKee Settings</string>
     <!-- Title for the spell checking service settings screen. The app name should not be translated. -->
-    <string name="android_spell_checker_settings">HeliBoard Spell Checker Settings</string>
+    <string name="android_spell_checker_settings">CtrlKee Spell Checker Settings</string>
     <!-- Option to provide vibrate/haptic feedback on keypress -->
     <string name="vibrate_on_keypress">Vibrate on keypress</string>
     <!-- Option to provide vibrate/haptic feedback on keypress even in do not disturb mode -->
@@ -1313,6 +1313,10 @@ New dictionary:
     <!-- Link text for gesture data visualization tool (parsed as HTML)
      string will probably be removed once data gathering is finished (end of 2026 latest) -->
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
+
+    <string name="passwords_title">Passwords (KeePassDX)</string>
+    <string name="passwords_summary_installed">Logins from KeePassDX show above the keys when you tap a username or password field. Tap to open KeePassDX, then turn on Settings → Form filling → autofill service.</string>
+    <string name="passwords_summary_missing">Install KeePassDX to see your logins above the keys when you tap a username or password field. Tap to download it.</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
 </resources>

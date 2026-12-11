@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140">
+  <rect width="520" height="140" rx="28" fill="#1E1B4B"/>
+  <g fill="none" stroke="#2DD4BF" stroke-width="7.7">
+    <rect x="24" y="24" width="92" height="92" rx="19.2"/>
+    <circle cx="54.7" cy="70" r="13.4"/>
+  </g>
+  <path fill="#2DD4BF" d="M68.1,66.2 H96.8 V73.8 H68.1 Z M81.5,73.8 H87.3 V83.4 H81.5 Z M91.1,73.8 H96.8 V81.5 H91.1 Z"/>
+  <text x="140" y="92" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#FFFFFF">Ctrl<tspan fill="#2DD4BF">+</tspan>Kee</text>
+</svg>
