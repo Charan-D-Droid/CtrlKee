@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings.screens
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
 import helium314.keyboard.latin.utils.SubtypeSettings
@@ -28,6 +31,8 @@ import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.screens.gesturedata.END_DATE_EPOCH_MILLIS
 import helium314.keyboard.settings.screens.gesturedata.TWO_WEEKS_IN_MILLIS
+
+private val KEEPASSDX_PACKAGES = listOf("com.kunzisoft.keepass.libre", "com.kunzisoft.keepass.free")
 
 @Composable
 fun MainSettingsScreen(
@@ -74,6 +79,14 @@ fun MainSettingsScreen(
                     name = stringResource(R.string.settings_screen_toolbar),
                     onClick = onClickToolbar,
                     icon = R.drawable.ic_settings_toolbar
+                ) { NextScreenIcon() }
+                val ctx = LocalContext.current
+                val keePassDx = KEEPASSDX_PACKAGES.firstNotNullOfOrNull { ctx.packageManager.getLaunchIntentForPackage(it) }
+                Preference(
+                    name = stringResource(R.string.passwords_title),
+                    description = stringResource(if (keePassDx != null) R.string.passwords_summary_installed else R.string.passwords_summary_missing),
+                    onClick = { ctx.startActivity(keePassDx ?: Intent(Intent.ACTION_VIEW, Links.KEEPASSDX_RELEASES.toUri())) },
+                    icon = R.drawable.ic_setup_key
                 ) { NextScreenIcon() }
                 if (JniUtils.sHaveGestureLib)
                     Preference(
