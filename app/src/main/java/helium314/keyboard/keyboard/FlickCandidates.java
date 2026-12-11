@@ -21,14 +21,14 @@ import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
  * geometry for drawing and hit-testing. All methods must be called on the UI thread.
  */
 public final class FlickCandidates {
-    private static final int MAX_CONSIDERED = 8;
-    /** Flick must end this far (in key heights) above the key's top edge. */
-    private static final float MIN_RISE = 0.4f;
+    private static final int MAX_CONSIDERED = SuggestedWords.MAX_SUGGESTIONS;
+    /** Flick must end this far (in key heights) above where the finger went down. */
+    private static final float MIN_RISE = 0.3f;
     private static final float TEXT_SIZE_RATIO = 0.6f;
     /** Longer words are shrunk to this many key widths so they don't run into the neighbours' words. */
-    private static final float MAX_TEXT_WIDTH_RATIO = 1.2f;
+    private static final float MAX_TEXT_WIDTH_RATIO = 1.0f;
 
-    // first letter (lower case) -> best-ranked suggestion starting with it
+    // next letter to type (lower case; the first letter if nothing is typed yet) -> best-ranked suggestion
     private static final SparseArray<SuggestedWordInfo> sCandidates = new SparseArray<>();
     private static final SparseArray<SuggestedWordInfo> sScratch = new SparseArray<>();
 
@@ -40,17 +40,25 @@ public final class FlickCandidates {
         if (words.mInputStyle == SuggestedWords.INPUT_STYLE_UPDATE_BATCH) return false;
         sScratch.clear();
         if (!words.isPunctuationSuggestions()) {
+            // mid-word the candidates share the typed letters, so each goes above the key of the letter that comes next
+            final String typed = words.mTypedWordInfo == null ? "" : words.mTypedWordInfo.mWord;
+            final int typedLength = typed.codePointCount(0, typed.length());
             int considered = 0;
             for (int i = 0; i < words.size() && considered < MAX_CONSIDERED; i++) {
                 final SuggestedWordInfo info = words.getInfo(i);
+                final String word = info.mWord;
                 if (info.isKindOf(SuggestedWordInfo.KIND_TYPED) || info.isKindOf(SuggestedWordInfo.KIND_HARDCODED)
-                        || info.mWord.isEmpty() || info.isEmoji()) {
+                        || word.isEmpty() || info.isEmoji()) {
                     continue;
                 }
                 considered++;
-                final int first = info.mWord.codePointAt(0);
-                if (!Character.isLetter(first)) continue;
-                final int letter = Character.toLowerCase(first);
+                if (typedLength > 0 && (word.codePointCount(0, word.length()) <= typedLength
+                        || !word.regionMatches(true, 0, typed, 0, typed.length()))) {
+                    continue; // not a completion of what is typed (e.g. a correction)
+                }
+                final int next = word.codePointAt(word.offsetByCodePoints(0, typedLength));
+                if (!Character.isLetter(next)) continue;
+                final int letter = Character.toLowerCase(next);
                 if (sScratch.indexOfKey(letter) < 0) sScratch.put(letter, info);
             }
         }
@@ -88,11 +96,12 @@ public final class FlickCandidates {
      * @param x x in keyboard coordinates
      * @param y y in keyboard coordinates
      * @param downX x of the touch-down in keyboard coordinates
-     * @return true if the pointer has moved up from the key far enough, and not too far sideways,
+     * @param downY y of the touch-down in keyboard coordinates
+     * @return true if the pointer has moved up from where it went down far enough, and not too far sideways,
      * to count as a flick.
      */
-    public static boolean isFlick(@NonNull final Key key, final int downX, final int x, final int y) {
-        return key.getY() - y > MIN_RISE * key.getHeight() && Math.abs(x - downX) < key.getWidth();
+    public static boolean isFlick(@NonNull final Key key, final int downX, final int downY, final int x, final int y) {
+        return downY - y > MIN_RISE * key.getHeight() && Math.abs(x - downX) < key.getWidth();
     }
 
     /** Draws the candidates above their keys; {@code params} gives the colours and the base text size. */

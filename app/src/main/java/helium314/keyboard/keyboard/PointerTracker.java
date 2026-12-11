@@ -152,6 +152,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     @Nullable
     private Key mFlickKey;
     private int mFlickDownX;
+    private int mFlickDownY;
 
     // true if keyboard layout has been changed.
     private boolean mKeyboardLayoutHasBeenChanged;
@@ -692,6 +693,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 && FlickCandidates.get(mCurrentKey.getCode()) != null) {
             mFlickKey = mCurrentKey;
             mFlickDownX = mKeyDetector.getTouchX(x);
+            mFlickDownY = mKeyDetector.getTouchY(y);
         }
         if (!sGestureEnabler.shouldHandleGesture()) {
             return;
@@ -808,7 +810,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         // a short upward flick from a key with a candidate wins over starting a gesture
         if (!sInGesture && key != null && Character.isLetter(key.getCode())
-                && !(mFlickKey != null && FlickCandidates.isFlick(mFlickKey, mFlickDownX, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y)))
+                && !(mFlickKey != null && FlickCandidates.isFlick(mFlickKey, mFlickDownX, mFlickDownY, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y)))
                 && mBatchInputArbiter.mayStartBatchInput(this)) {
             sListener.resetMetaState(); // avoid metaState getting stuck, doesn't work with gesture typing anyway
             sInGesture = true;
@@ -1067,7 +1069,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         final Key flickKey = mFlickKey;
         mFlickKey = null;
         final SuggestedWordInfo flickWord = flickKey == null || sInGesture || mKeySwipeAllowed || isShowingPopupKeysPanel()
-                || !FlickCandidates.isFlick(flickKey, mFlickDownX, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y))
+                || !FlickCandidates.isFlick(flickKey, mFlickDownX, mFlickDownY, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y))
                 ? null : FlickCandidates.get(flickKey.getCode());
         if (flickWord != null) {
             mIsTrackingForActionDisabled = true; // makes onUpEventInternal release the key without typing the letter
