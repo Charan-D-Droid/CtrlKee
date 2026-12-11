@@ -48,7 +48,7 @@ public final class FlickCandidates {
                 final SuggestedWordInfo info = words.getInfo(i);
                 final String word = info.mWord;
                 if (info.isKindOf(SuggestedWordInfo.KIND_TYPED) || info.isKindOf(SuggestedWordInfo.KIND_HARDCODED)
-                        || word.isEmpty() || info.isEmoji()) {
+                        || word.isEmpty() || info.isEmoji() || word.indexOf(' ') >= 0) { // phrases are not flicked
                     continue;
                 }
                 considered++;

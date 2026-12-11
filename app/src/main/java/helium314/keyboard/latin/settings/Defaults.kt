@@ -153,6 +153,7 @@ object Defaults {
     const val PREF_SHOW_HINTS = true
     const val PREF_STRETCH_SHORT_ROWS = false
     const val PREF_FLICK_PREDICTIONS = false
+    const val PREF_PHRASE_PREDICTIONS = true
     const val PREF_KEYBOARD_PRESET = "default"
     const val PREF_POPUP_KEYS_ORDER = POPUP_KEYS_ORDER_DEFAULT
     const val PREF_POPUP_KEYS_HINT_ORDER = POPUP_KEYS_LABEL_DEFAULT

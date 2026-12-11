@@ -55,6 +55,8 @@
     <string name="layout_functional_keys_blackberry" tools:keep="@string/layout_functional_keys_blackberry">BlackBerry</string>
     <string name="stretch_short_rows">Stretch short rows</string>
     <string name="stretch_short_rows_summary">Make the middle letter row as wide as the others</string>
+    <string name="phrase_predictions">Phrase predictions</string>
+    <string name="phrase_predictions_summary">Suggest the next few words at once, built from your own typing history first</string>
     <string name="flick_predictions">Flick predictions</string>
     <string name="flick_predictions_summary">Show predicted words above the keys. Flick a key upward to insert its word.</string>
     <!-- Settings category title for Preference/Input settings -->

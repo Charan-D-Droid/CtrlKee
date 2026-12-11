@@ -150,6 +150,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             }
         }
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
+        if (Settings.getValues().mPhrasePredictions)
+            addPhraseSuggestion(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion, typedWordString)
         return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
             isTypedWordValid, hasAutoCorrection || correctToCapitalizedWord, false, inputStyle, sequenceNumber)
     }
@@ -351,6 +353,38 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
     }
 
+    private fun isPhraseWord(info: SuggestedWordInfo) =
+        !info.isKindOf(SuggestedWordInfo.KIND_TYPED) && !info.isKindOf(SuggestedWordInfo.KIND_HARDCODED)
+            && !info.isEmoji() && info.mWord.isNotEmpty() && info.mWord.all { it.isLetter() || it == '\'' }
+
+    /**
+     * Adds one multi-word suggestion: the best word (a completion when something is typed, a next-word prediction
+     * otherwise) followed by the words that most likely come after it. Among the top candidates for each following
+     * word, one from the user's own typing history wins, so the phrase follows personal patterns.
+     * Never placed at the auto-correction index, so it can't be committed by auto-correction.
+     */
+    private fun addPhraseSuggestion(list: ArrayList<SuggestedWordInfo>, ngramContext: NgramContext, keyboard: Keyboard,
+                                    inputStyle: Int, sv: SettingsValuesForSuggestion, typed: String) {
+        val first = list.firstOrNull {
+            isPhraseWord(it) && (typed.isEmpty() || (it.mWord.length > typed.length && it.mWord.startsWith(typed, ignoreCase = true)))
+        } ?: return
+        val words = arrayListOf(first.mWord)
+        var context = ngramContext.getNextNgramContext(NgramContext.WordInfo(first.mWord))
+        while (words.size < MAX_PHRASE_WORDS) {
+            val candidates = getNextWordSuggestions(context, keyboard, inputStyle, sv)
+                .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
+            val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
+                ?: candidates.firstOrNull() ?: break
+            words.add(next.mWord)
+            context = context.getNextNgramContext(NgramContext.WordInfo(next.mWord))
+        }
+        if (words.size < 2) return
+        val phrase = SuggestedWordInfo(words.joinToString(" "), "", first.mScore,
+            if (typed.isEmpty()) SuggestedWordInfo.KIND_PREDICTION else SuggestedWordInfo.KIND_COMPLETION,
+            first.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        list.add(if (typed.isEmpty()) 0 else min(2, list.size), phrase)
+    }
+
     /** get suggestions based on the current ngram context, with an empty typed word (that's what next word suggestions do)  */
     private fun getNextWordSuggestions(ngramContext: NgramContext, keyboard: Keyboard, inputStyle: Int,
                                        settingsValuesForSuggestion: SettingsValuesForSuggestion): SuggestionResults {
@@ -369,6 +403,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // We are sharing the same ID between typing and gesture to save RAM footprint.
         const val SESSION_ID_TYPING = 0
         const val SESSION_ID_GESTURE = 0
+
+        private const val MAX_PHRASE_WORDS = 4
+        private const val PHRASE_CANDIDATES = 3
 
         // Close to -2**31
         private const val SUPPRESS_SUGGEST_THRESHOLD = -2000000000
