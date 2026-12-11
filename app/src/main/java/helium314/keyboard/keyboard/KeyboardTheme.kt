@@ -65,6 +65,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val THEME_PINK = "pink"
         const val THEME_SAND = "sand"
         const val THEME_VIOLETTE = "violette"
+        const val THEME_BLACKBERRY = "blackberry"
+        const val THEME_SWIFTKEY = "swiftkey"
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
             if (!isNight) THEME_LIGHT else null, THEME_DARK,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) THEME_DYNAMIC else null,
@@ -80,7 +82,9 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             if (!isNight) THEME_PINK else null,
             THEME_OCEAN,
             if (!isNight) THEME_SAND else null,
-            THEME_VIOLETTE
+            THEME_VIOLETTE,
+            THEME_BLACKBERRY,
+            THEME_SWIFTKEY
         )
         val STYLES = arrayOf(STYLE_MATERIAL, STYLE_HOLO, STYLE_ROUNDED)
 
@@ -212,6 +216,32 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                     ContextCompat.getColor(context, R.color.background_amoled_dark),
                     ContextCompat.getColor(context, R.color.key_text_color_lxx_dark),
                     ContextCompat.getColor(context, R.color.key_hint_letter_color_lxx_dark),
+                    keyboardBackground = backgroundImage
+                )
+                // inspired by the BlackBerry keyboard: pure black, dark flat keys, BlackBerry blue accent
+                THEME_BLACKBERRY -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#00A8E1".toColorInt(),
+                    Color.BLACK,
+                    "#161616".toColorInt(),
+                    "#0D0D0D".toColorInt(),
+                    "#161616".toColorInt(),
+                    Color.WHITE,
+                    "#8E8E8E".toColorInt(),
+                    keyboardBackground = backgroundImage
+                )
+                // colors sampled from the SwiftKey dark theme
+                THEME_SWIFTKEY -> DefaultColors(
+                    themeStyle,
+                    hasBorders,
+                    "#4DA6FF".toColorInt(),
+                    "#141414".toColorInt(),
+                    "#232323".toColorInt(),
+                    "#232323".toColorInt(),
+                    "#232323".toColorInt(),
+                    Color.WHITE,
+                    "#939393".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 THEME_BLUE_GRAY -> DefaultColors(
