@@ -368,10 +368,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
     private fun buildPhrases(list: List<SuggestedWordInfo>, ngramContext: NgramContext, keyboard: Keyboard,
                              inputStyle: Int, sv: SettingsValuesForSuggestion): ArrayList<SuggestedWordInfo> {
         val phrases = ArrayList<SuggestedWordInfo>()
+        // the whole suggestion call has a short timeout, so stop extending once the budget is used up
+        val deadline = System.nanoTime() + PHRASE_BUDGET_NANOS
         for (first in list.filter { isPhraseWord(it) }.take(MAX_PHRASE_STARTS)) {
             val words = arrayListOf(first.mWord)
             var context = ngramContext.getNextNgramContext(NgramContext.WordInfo(first.mWord))
-            while (words.size < MAX_PHRASE_WORDS) {
+            while (words.size < MAX_PHRASE_WORDS && System.nanoTime() < deadline) {
                 val candidates = getNextWordSuggestions(context, keyboard, inputStyle, sv)
                     .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
                 val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
@@ -405,7 +407,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         const val SESSION_ID_TYPING = 0
         const val SESSION_ID_GESTURE = 0
 
-        private const val MAX_PHRASE_STARTS = 6
+        private const val MAX_PHRASE_STARTS = 4
+        private const val PHRASE_BUDGET_NANOS = 40_000_000L // 40 ms
         private const val MAX_PHRASE_WORDS = 3
         private const val PHRASE_CANDIDATES = 3
 
