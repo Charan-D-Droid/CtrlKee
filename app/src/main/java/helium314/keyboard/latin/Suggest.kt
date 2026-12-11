@@ -156,7 +156,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         if (Settings.getValues().mPhrasePredictions && Settings.getValues().mFlickPredictions) {
             if (resultsArePredictions)
                 result.mPhrases = buildPhrases(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
-            else if (isTypedWordValid && !hasAutoCorrection && typedWordString.all { it.isLetter() || it == '\'' })
+            else if (firstOccurrenceOfTypedWordInSuggestions > -1 && !hasAutoCorrection && typedWordString.all { it.isLetter() || it == '\'' })
                 result.mPhrases = buildContinuations(typedWordString, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
         }
         return result
