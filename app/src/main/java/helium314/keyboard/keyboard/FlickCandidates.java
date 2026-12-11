@@ -16,9 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import helium314.keyboard.keyboard.internal.KeyDrawParams;
-import helium314.keyboard.latin.Dictionary;
 import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
+import helium314.keyboard.latin.dictionary.Dictionary;
 
 /**
  * Flick predictions: words that continue the sentence are shown above the letter key they start with, and
