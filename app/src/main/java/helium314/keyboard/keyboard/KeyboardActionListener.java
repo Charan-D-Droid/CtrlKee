@@ -15,6 +15,7 @@ import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.internal.LayoutDirective;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.common.InputPointers;
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.utils.RecapitalizeMode;
 
 public interface KeyboardActionListener {
@@ -125,6 +126,9 @@ public interface KeyboardActionListener {
     void onUpWithDeletePointerActive();
     void resetMetaState();
 
+    /** Commits a suggestion as if it had been tapped in the suggestion strip (used by flick predictions). */
+    void onPickSuggestion(SuggestedWordInfo suggestion);
+
     KeyboardActionListener EMPTY_LISTENER = new Adapter();
 
     enum SwipeAction { NONE, MOVE_CURSOR, SWITCH_LANGUAGE, TOGGLE_NUMPAD, TOGGLE_DPAD, HIDE_KEYBOARD, TOUCHPAD_MODE }
@@ -183,5 +187,7 @@ public interface KeyboardActionListener {
         public void onUpWithDeletePointerActive() {}
         @Override
         public void resetMetaState() {}
+        @Override
+        public void onPickSuggestion(SuggestedWordInfo suggestion) {}
     }
 }

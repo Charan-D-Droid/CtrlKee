@@ -19,6 +19,7 @@ import helium314.keyboard.latin.AudioAndHapticFeedbackManager
 import helium314.keyboard.latin.EmojiAltPhysicalKeyDetector
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodManager
+import helium314.keyboard.latin.SuggestedWords
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.InputPointers
 import helium314.keyboard.latin.common.combiningRange
@@ -276,6 +277,8 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun resetMetaState() {
         metaState = 0
     }
+
+    override fun onPickSuggestion(suggestion: SuggestedWords.SuggestedWordInfo) = latinIME.pickSuggestionManually(suggestion)
 
     private fun onLanguageSlide(steps: Int): Boolean {
         if (abs(steps) < settings.current.mLanguageSwipeDistance) return false

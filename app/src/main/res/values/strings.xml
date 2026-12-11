@@ -48,6 +48,15 @@
     <string name="settings_screen_advanced">Advanced</string>
     <!-- Settings screen title for keyboard theme settings -->
     <string name="settings_screen_theme">Theme</string>
+    <string name="keyboard_preset">Keyboard preset</string>
+    <string name="keyboard_preset_summary">Sets layout, look and behaviour in one go. Changes the settings it covers.</string>
+    <string name="keyboard_preset_default" tools:keep="@string/keyboard_preset_default">Default</string>
+    <string name="keyboard_preset_blackberry" tools:keep="@string/keyboard_preset_blackberry">BlackBerry</string>
+    <string name="layout_functional_keys_blackberry" tools:keep="@string/layout_functional_keys_blackberry">BlackBerry</string>
+    <string name="stretch_short_rows">Stretch short rows</string>
+    <string name="stretch_short_rows_summary">Make the middle letter row as wide as the others</string>
+    <string name="flick_predictions">Flick predictions</string>
+    <string name="flick_predictions_summary">Show predicted words above the keys. Flick a key upward to insert its word.</string>
     <!-- Settings category title for Preference/Input settings -->
     <string name="settings_category_input">Input</string>
     <!-- Settings category title for Preference/Additional keys settings -->

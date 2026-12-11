@@ -35,6 +35,7 @@ import helium314.keyboard.settings.preferences.SwitchPreference
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.dialogs.ColorThemePickerDialog
 import helium314.keyboard.settings.dialogs.CustomizeIconsDialog
+import helium314.keyboard.settings.KeyboardPresets
 import helium314.keyboard.settings.initPreview
 import helium314.keyboard.settings.preferences.BackgroundImagePref
 import helium314.keyboard.settings.preferences.CustomFontPreference
@@ -58,6 +59,7 @@ fun AppearanceScreen(
     val dayNightMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
     val items = listOf(
         R.string.settings_screen_theme,
+        Settings.PREF_KEYBOARD_PRESET,
         Settings.PREF_THEME_STYLE,
         Settings.PREF_ICON_STYLE,
         Settings.PREF_ACCENT_SHIFTED_ICON,
@@ -71,6 +73,8 @@ fun AppearanceScreen(
         SettingsWithoutKey.BACKGROUND_IMAGE,
         SettingsWithoutKey.BACKGROUND_IMAGE_LANDSCAPE,
         R.string.settings_category_miscellaneous,
+        Settings.PREF_STRETCH_SHORT_ROWS,
+        Settings.PREF_FLICK_PREDICTIONS,
         Settings.PREF_ENABLE_SPLIT_KEYBOARD,
         if (prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD_LANDSCAPE, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
             || prefs.getBoolean(Settings.PREF_ENABLE_SPLIT_KEYBOARD, Defaults.PREF_ENABLE_SPLIT_KEYBOARD)
@@ -103,6 +107,17 @@ fun AppearanceScreen(
 }
 
 fun createAppearanceSettings(context: Context) = listOf(
+    Setting(context, Settings.PREF_KEYBOARD_PRESET, R.string.keyboard_preset, R.string.keyboard_preset_summary) { setting ->
+        val ctx = LocalContext.current
+        val items = KeyboardPresets.ALL.map { it.getStringResourceOrName("keyboard_preset_", ctx) to it }
+        ListPreference(setting, items, Defaults.PREF_KEYBOARD_PRESET, null) { KeyboardPresets.apply(ctx, it) }
+    },
+    Setting(context, Settings.PREF_STRETCH_SHORT_ROWS, R.string.stretch_short_rows, R.string.stretch_short_rows_summary) {
+        SwitchPreference(it, Defaults.PREF_STRETCH_SHORT_ROWS) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
+    },
+    Setting(context, Settings.PREF_FLICK_PREDICTIONS, R.string.flick_predictions, R.string.flick_predictions_summary) {
+        SwitchPreference(it, Defaults.PREF_FLICK_PREDICTIONS) { KeyboardSwitcher.getInstance().reloadKeyboard() }
+    },
     Setting(context, Settings.PREF_THEME_STYLE, R.string.theme_style) { setting ->
         val ctx = LocalContext.current
         val prefs = ctx.prefs()

@@ -107,6 +107,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     // More keys keyboard
     private final Paint mBackgroundDimAlphaPaint = new Paint(); // todo: not used at all
+    private final Paint mFlickPaint = new Paint();
     private final View mPopupKeysKeyboardContainer;
     private final View mPopupKeysKeyboardForActionContainer;
     private final WeakHashMap<Key, Keyboard> mPopupKeysKeyboardCache = new WeakHashMap<>();
@@ -699,6 +700,16 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             }
         }
         invalidateKey(mSpaceKey);
+    }
+
+    @Override
+    protected void onDraw(@NonNull final Canvas canvas) {
+        super.onDraw(canvas);
+        // drawn straight onto the view (not the offscreen key buffer): the words overlap the row above
+        final Keyboard keyboard = getKeyboard();
+        if (keyboard != null && Settings.getValues().mFlickPredictions && keyboard.mId.getElement().isAlphabet()) {
+            FlickCandidates.draw(canvas, keyboard, getPaddingLeft(), getPaddingTop(), mFlickPaint, getKeyDrawParams());
+        }
     }
 
     @Override

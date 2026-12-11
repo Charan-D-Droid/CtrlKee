@@ -30,6 +30,7 @@ import helium314.keyboard.keyboard.internal.TimerProxy;
 import helium314.keyboard.keyboard.internal.TypingTimeRecorder;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo;
 import helium314.keyboard.latin.common.Constants;
 import helium314.keyboard.latin.common.CoordinateUtils;
 import helium314.keyboard.latin.common.InputPointers;
@@ -145,6 +146,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private long mStartTime;
     private boolean mInHorizontalSwipe = false;
     private boolean mInVerticalSwipe = false;
+
+    // Flick predictions: the key this pointer went down on, if it has a candidate, and the
+    // (corrected) x of the touch-down. null when the feature is off or there is no candidate.
+    @Nullable
+    private Key mFlickKey;
+    private int mFlickDownX;
 
     // true if keyboard layout has been changed.
     private boolean mKeyboardLayoutHasBeenChanged;
@@ -648,6 +655,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
     private void onDownEvent(final int x, final int y, final long eventTime,
             final KeyDetector keyDetector) {
         setKeyDetectorInner(keyDetector);
+        mFlickKey = null;
         if (DEBUG_EVENT) {
             printTouchEvent("onDownEvent:", x, y, eventTime);
         }
@@ -679,6 +687,12 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         sPointerTrackerQueue.add(this);
         onDownEventInternal(x, y, eventTime);
+        if (mCurrentKey != null && mKeyboard != null && !mKeySwipeAllowed && Settings.getValues().mFlickPredictions
+                && mKeyboard.mId.getElement().isAlphabet() && !mCurrentKey.isModifier()
+                && FlickCandidates.get(mCurrentKey.getCode()) != null) {
+            mFlickKey = mCurrentKey;
+            mFlickDownX = mKeyDetector.getTouchX(x);
+        }
         if (!sGestureEnabler.shouldHandleGesture()) {
             return;
         }
@@ -792,7 +806,9 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (isShowingPopupKeysPanel()) {
             return;
         }
+        // a short upward flick from a key with a candidate wins over starting a gesture
         if (!sInGesture && key != null && Character.isLetter(key.getCode())
+                && !(mFlickKey != null && FlickCandidates.isFlick(mFlickKey, mFlickDownX, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y)))
                 && mBatchInputArbiter.mayStartBatchInput(this)) {
             sListener.resetMetaState(); // avoid metaState getting stuck, doesn't work with gesture typing anyway
             sInGesture = true;
@@ -1048,8 +1064,19 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 sPointerTrackerQueue.releaseAllPointersOlderThan(this, eventTime);
             }
         }
+        final Key flickKey = mFlickKey;
+        mFlickKey = null;
+        final SuggestedWordInfo flickWord = flickKey == null || sInGesture || mKeySwipeAllowed || isShowingPopupKeysPanel()
+                || !FlickCandidates.isFlick(flickKey, mFlickDownX, mKeyDetector.getTouchX(x), mKeyDetector.getTouchY(y))
+                ? null : FlickCandidates.get(flickKey.getCode());
+        if (flickWord != null) {
+            mIsTrackingForActionDisabled = true; // makes onUpEventInternal release the key without typing the letter
+        }
         onUpEventInternal(x, y, eventTime);
         sPointerTrackerQueue.remove(this);
+        if (flickWord != null) {
+            sListener.onPickSuggestion(flickWord);
+        }
     }
 
     // Let this pointer tracker know that one of newer-than-this pointer trackers got an up event.
@@ -1060,6 +1087,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         if (DEBUG_EVENT) {
             printTouchEvent("onPhntEvent:", mLastX, mLastY, eventTime);
         }
+        mFlickKey = null;
         onUpEventInternal(mLastX, mLastY, eventTime);
         cancelTrackingForAction();
     }

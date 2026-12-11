@@ -16,7 +16,9 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.SimplePopups
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.TextKeyData
 import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.define.DebugFlags
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.POPUP_KEYS_NUMBER
@@ -42,6 +44,8 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         params.mId.element.isAlphaOrSymbol -> Key.LABEL_FLAGS_DISABLE_HINT_LABEL
         else -> 0
     }
+
+    private val stretchShortRows = context.prefs().getBoolean(Settings.PREF_STRETCH_SHORT_ROWS, Defaults.PREF_STRETCH_SHORT_ROWS)
 
     fun parseLayout(): ArrayList<ArrayList<KeyParams>> {
         params.readAttributes(context, null)
@@ -175,6 +179,16 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
 
                 // re-calculate total width
                 totalWidth = allKeys.sumOf { it.mWidth }
+            }
+
+            // optionally stretch short alphabet rows over the full width instead of centering them with spacers
+            if (totalWidth < 0.9999f && params.mId.element.isAlphabet && keys.isNotEmpty() && stretchShortRows) {
+                val normalKeysWidth = keys.sumOf { it.mWidth }
+                val scaleFactor = (1f - (totalWidth - normalKeysWidth)) / normalKeysWidth
+                if (scaleFactor <= 1.25f) { // don't blow up rows that are short on purpose
+                    keys.forEach { it.mWidth *= scaleFactor }
+                    totalWidth = 1f
+                }
             }
 
             // re-scale total width, or add spacers (or do nothing if totalWidth is near 1)
