@@ -153,8 +153,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val result = SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
             isTypedWordValid, hasAutoCorrection || correctToCapitalizedWord, false, inputStyle, sequenceNumber)
         // the strip keeps showing corrections and completions; sentence continuations go over the letter keys instead
-        if (resultsArePredictions && Settings.getValues().mPhrasePredictions && Settings.getValues().mFlickPredictions)
-            result.mPhrases = buildPhrases(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+        if (Settings.getValues().mPhrasePredictions && Settings.getValues().mFlickPredictions) {
+            if (resultsArePredictions)
+                result.mPhrases = buildPhrases(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+            else if (isTypedWordValid && !hasAutoCorrection && typedWordString.all { it.isLetter() || it == '\'' })
+                result.mPhrases = buildContinuations(typedWordString, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+        }
         return result
     }
 
@@ -371,21 +375,49 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // the whole suggestion call has a short timeout, so stop extending once the budget is used up
         val deadline = System.nanoTime() + PHRASE_BUDGET_NANOS
         for (first in list.filter { isPhraseWord(it) }.take(MAX_PHRASE_STARTS)) {
-            val words = arrayListOf(first.mWord)
-            var context = ngramContext.getNextNgramContext(NgramContext.WordInfo(first.mWord))
-            while (words.size < MAX_PHRASE_WORDS && System.nanoTime() < deadline) {
-                val candidates = getNextWordSuggestions(context, keyboard, inputStyle, sv)
-                    .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
-                val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
-                    ?: candidates.firstOrNull()?.takeIf { top -> candidates.size == 1 || top.mScore >= candidates[1].mScore * 1.2 }
-                    ?: break
-                words.add(next.mWord)
-                context = context.getNextNgramContext(NgramContext.WordInfo(next.mWord))
-            }
+            val words = extendPhrase(first.mWord, ngramContext, keyboard, inputStyle, sv, deadline)
             phrases.add(SuggestedWordInfo(words.joinToString(" "), "", first.mScore, SuggestedWordInfo.KIND_PREDICTION,
                 first.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
         }
         return phrases
+    }
+
+    /**
+     * Next words for a word that is still being typed and is already a valid word ("where" -> "where is", "where are"),
+     * each continued like in [buildPhrases]. The result words start with the typed word and a space, so picking one
+     * replaces the typed word with the whole phrase.
+     */
+    private fun buildContinuations(typed: String, ngramContext: NgramContext, keyboard: Keyboard,
+                                   inputStyle: Int, sv: SettingsValuesForSuggestion): ArrayList<SuggestedWordInfo> {
+        val phrases = ArrayList<SuggestedWordInfo>()
+        val deadline = System.nanoTime() + PHRASE_BUDGET_NANOS
+        val contextAfterTyped = ngramContext.getNextNgramContext(NgramContext.WordInfo(typed.lowercase()))
+        val starts = getNextWordSuggestions(contextAfterTyped, keyboard, inputStyle, sv)
+            .filter { isPhraseWord(it) }.take(MAX_PHRASE_STARTS)
+        for (first in starts) {
+            val words = extendPhrase(first.mWord, contextAfterTyped, keyboard, inputStyle, sv, deadline)
+            phrases.add(SuggestedWordInfo(typed + " " + words.joinToString(" "), "", first.mScore,
+                SuggestedWordInfo.KIND_PREDICTION, first.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX,
+                SuggestedWordInfo.NOT_A_CONFIDENCE))
+        }
+        return phrases
+    }
+
+    /** [firstWord] followed by the words that most likely come after it, [context] being the context before [firstWord] */
+    private fun extendPhrase(firstWord: String, context: NgramContext, keyboard: Keyboard, inputStyle: Int,
+                             sv: SettingsValuesForSuggestion, deadline: Long): List<String> {
+        val words = arrayListOf(firstWord)
+        var ctx = context.getNextNgramContext(NgramContext.WordInfo(firstWord))
+        while (words.size < MAX_PHRASE_WORDS && System.nanoTime() < deadline) {
+            val candidates = getNextWordSuggestions(ctx, keyboard, inputStyle, sv)
+                .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
+            val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
+                ?: candidates.firstOrNull()?.takeIf { top -> candidates.size == 1 || top.mScore >= candidates[1].mScore * 1.2 }
+                ?: break
+            words.add(next.mWord)
+            ctx = ctx.getNextNgramContext(NgramContext.WordInfo(next.mWord))
+        }
+        return words
     }
 
     /** get suggestions based on the current ngram context, with an empty typed word (that's what next word suggestions do)  */

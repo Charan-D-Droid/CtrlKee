@@ -38,7 +38,10 @@ public final class FlickCandidates {
     // key letter (lower case) -> candidate, in ranking order
     private static final SparseArray<SuggestedWordInfo> sCandidates = new SparseArray<>();
     private static final ArrayList<Integer> sRanking = new ArrayList<>();
+    // what is drawn over the key; differs from the committed word when the typed word is committed together with it
+    private static final SparseArray<String> sDisplay = new SparseArray<>();
     private static final SparseArray<SuggestedWordInfo> sScratch = new SparseArray<>();
+    private static final SparseArray<String> sScratchDisplay = new SparseArray<>();
     private static final ArrayList<Integer> sScratchRanking = new ArrayList<>();
     // letters whose candidate did not fit without overlapping a better-ranked one at the last draw
     private static final SparseArray<Boolean> sHidden = new SparseArray<>();
@@ -51,18 +54,41 @@ public final class FlickCandidates {
         // keep the old candidates while a gesture is still being traced, the final words replace them
         if (words.mInputStyle == SuggestedWords.INPUT_STYLE_UPDATE_BATCH) return false;
         sScratch.clear();
+        sScratchDisplay.clear();
         sScratchRanking.clear();
         if (!words.isPunctuationSuggestions()) {
             final String typed = words.mTypedWordInfo == null ? "" : words.mTypedWordInfo.mWord;
-            if (typed.isEmpty() && words.mPhrases != null && !words.mPhrases.isEmpty()) {
+            final boolean hasPhrases = words.mPhrases != null && !words.mPhrases.isEmpty();
+            if (typed.isEmpty() && hasPhrases) {
                 fill(words.mPhrases, "");
             } else {
+                // the typed word is complete: the words that may follow it come first, then completions of the typed word
+                if (hasPhrases) fillContinuations(words.mPhrases, typed);
                 final ArrayList<SuggestedWordInfo> list = new ArrayList<>(words.size());
                 for (int i = 0; i < words.size(); i++) list.add(words.getInfo(i));
                 fill(list, typed);
             }
         }
         return swapIfChanged();
+    }
+
+    /** Phrases of the form "typed next ..." go over the key of the first letter of what follows the typed word. */
+    private static void fillContinuations(@NonNull final List<SuggestedWordInfo> phrases, @NonNull final String typed) {
+        final String prefix = typed + " ";
+        for (final SuggestedWordInfo info : phrases) {
+            if (!info.mWord.startsWith(prefix) || info.mWord.length() <= prefix.length()) continue;
+            final String rest = info.mWord.substring(prefix.length());
+            final int first = rest.codePointAt(0);
+            if (!Character.isLetter(first)) continue;
+            put(Character.toLowerCase(first), info, rest);
+        }
+    }
+
+    private static void put(final int letter, @NonNull final SuggestedWordInfo info, @NonNull final String display) {
+        if (sScratch.indexOfKey(letter) >= 0) return;
+        sScratch.put(letter, info);
+        sScratchDisplay.put(letter, display);
+        sScratchRanking.add(letter);
     }
 
     private static void fill(@NonNull final List<SuggestedWordInfo> infos, @NonNull final String typed) {
@@ -84,16 +110,14 @@ public final class FlickCandidates {
             final int next = word.codePointAt(word.offsetByCodePoints(0, typedLength));
             if (!Character.isLetter(next)) continue;
             final int letter = Character.toLowerCase(next);
-            if (sScratch.indexOfKey(letter) < 0) {
-                sScratch.put(letter, info);
-                sScratchRanking.add(letter);
-            }
+            put(letter, info, word);
         }
     }
 
     /** @return true if there were candidates */
     public static boolean clear() {
         sScratch.clear();
+        sScratchDisplay.clear();
         sScratchRanking.clear();
         return swapIfChanged();
     }
@@ -102,14 +126,17 @@ public final class FlickCandidates {
         boolean same = sScratch.size() == sCandidates.size() && sScratchRanking.equals(sRanking);
         for (int i = 0; same && i < sScratch.size(); i++) {
             same = sScratch.keyAt(i) == sCandidates.keyAt(i)
-                    && sScratch.valueAt(i).mWord.equals(sCandidates.valueAt(i).mWord);
+                    && sScratch.valueAt(i).mWord.equals(sCandidates.valueAt(i).mWord)
+                    && sScratchDisplay.valueAt(i).equals(sDisplay.valueAt(i));
         }
         if (same) return false;
         sCandidates.clear();
+        sDisplay.clear();
         sRanking.clear();
         sHidden.clear();
         for (int i = 0; i < sScratch.size(); i++) {
             sCandidates.put(sScratch.keyAt(i), sScratch.valueAt(i));
+            sDisplay.put(sScratchDisplay.keyAt(i), sScratchDisplay.valueAt(i));
         }
         sRanking.addAll(sScratchRanking);
         return true;
@@ -158,12 +185,12 @@ public final class FlickCandidates {
         sDrawn.clear();
         for (final int letter : sRanking) {
             final Key key = keyByLetter.get(letter);
-            final SuggestedWordInfo info = sCandidates.get(letter);
-            if (key == null || info == null) continue;
+            final String text = sDisplay.get(letter);
+            if (key == null || text == null) continue;
             paint.setTextSize(baseSize);
-            final boolean phrase = info.mWord.indexOf(' ') >= 0;
+            final boolean phrase = text.indexOf(' ') >= 0;
             final float maxWidth = key.getDrawWidth() * (phrase ? MAX_PHRASE_WIDTH_RATIO : MAX_WORD_WIDTH_RATIO);
-            final float width = paint.measureText(info.mWord);
+            final float width = paint.measureText(text);
             final float size = width > maxWidth ? baseSize * maxWidth / width : baseSize;
             paint.setTextSize(size);
             final float textWidth = Math.min(width, maxWidth);
@@ -185,7 +212,7 @@ public final class FlickCandidates {
                 continue;
             }
             sDrawn.add(box);
-            canvas.drawText(info.mWord, centerX, baseline, paint);
+            canvas.drawText(text, centerX, baseline, paint);
         }
     }
 }
