@@ -152,7 +152,7 @@ object Defaults {
     const val PREF_CUSTOM_CURRENCY_KEY = ""
     const val PREF_SHOW_HINTS = true
     const val PREF_STRETCH_SHORT_ROWS = false
-    const val PREF_FLICK_PREDICTIONS = false
+    const val PREF_FLICK_PREDICTIONS = true
     const val PREF_PHRASE_PREDICTIONS = true
     const val PREF_KEYBOARD_PRESET = "default"
     const val PREF_POPUP_KEYS_ORDER = POPUP_KEYS_ORDER_DEFAULT
