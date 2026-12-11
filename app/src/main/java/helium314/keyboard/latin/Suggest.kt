@@ -150,11 +150,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             }
         }
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
-        // phrases only for next-word predictions: mid-word the first strip slots have fixed meanings (typed word, auto-correction)
-        if (resultsArePredictions && Settings.getValues().mPhrasePredictions)
-            addPhraseSuggestion(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
-        return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
+        val result = SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
             isTypedWordValid, hasAutoCorrection || correctToCapitalizedWord, false, inputStyle, sequenceNumber)
+        // the strip keeps showing corrections and completions; sentence continuations go over the letter keys instead
+        if (resultsArePredictions && Settings.getValues().mPhrasePredictions && Settings.getValues().mFlickPredictions)
+            result.mPhrases = buildPhrases(suggestionsList, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+        return result
     }
 
     // returns [allowsToBeAutoCorrected, hasAutoCorrection]
@@ -359,28 +360,30 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             && !info.isEmoji() && info.mWord.isNotEmpty() && info.mWord.all { it.isLetter() || it == '\'' }
 
     /**
-     * Adds one multi-word next-word prediction at the front of [list]: the best predicted word followed by the words
+     * For each of the best next-word predictions, builds a short continuation: the predicted word followed by the words
      * that most likely come after it. For each following word a candidate from the user's own typing history wins,
      * otherwise the dictionary's top candidate is used only if it clearly leads the runner-up (avoids "I am a the").
-     * It is a plain prediction, so it can't be committed by auto-correction.
+     * Single words are included too (when no good continuation exists), so every prediction can be shown.
      */
-    private fun addPhraseSuggestion(list: ArrayList<SuggestedWordInfo>, ngramContext: NgramContext, keyboard: Keyboard,
-                                    inputStyle: Int, sv: SettingsValuesForSuggestion) {
-        val first = list.firstOrNull { isPhraseWord(it) } ?: return
-        val words = arrayListOf(first.mWord)
-        var context = ngramContext.getNextNgramContext(NgramContext.WordInfo(first.mWord))
-        while (words.size < MAX_PHRASE_WORDS) {
-            val candidates = getNextWordSuggestions(context, keyboard, inputStyle, sv)
-                .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
-            val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
-                ?: candidates.firstOrNull()?.takeIf { top -> candidates.size == 1 || top.mScore >= candidates[1].mScore * 1.2 }
-                ?: break
-            words.add(next.mWord)
-            context = context.getNextNgramContext(NgramContext.WordInfo(next.mWord))
+    private fun buildPhrases(list: List<SuggestedWordInfo>, ngramContext: NgramContext, keyboard: Keyboard,
+                             inputStyle: Int, sv: SettingsValuesForSuggestion): ArrayList<SuggestedWordInfo> {
+        val phrases = ArrayList<SuggestedWordInfo>()
+        for (first in list.filter { isPhraseWord(it) }.take(MAX_PHRASE_STARTS)) {
+            val words = arrayListOf(first.mWord)
+            var context = ngramContext.getNextNgramContext(NgramContext.WordInfo(first.mWord))
+            while (words.size < MAX_PHRASE_WORDS) {
+                val candidates = getNextWordSuggestions(context, keyboard, inputStyle, sv)
+                    .filter { isPhraseWord(it) && it.mWord !in words }.take(PHRASE_CANDIDATES)
+                val next = candidates.firstOrNull { it.mSourceDict.mDictType == Dictionary.TYPE_USER_HISTORY }
+                    ?: candidates.firstOrNull()?.takeIf { top -> candidates.size == 1 || top.mScore >= candidates[1].mScore * 1.2 }
+                    ?: break
+                words.add(next.mWord)
+                context = context.getNextNgramContext(NgramContext.WordInfo(next.mWord))
+            }
+            phrases.add(SuggestedWordInfo(words.joinToString(" "), "", first.mScore, SuggestedWordInfo.KIND_PREDICTION,
+                first.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
         }
-        if (words.size < 2) return
-        list.add(0, SuggestedWordInfo(words.joinToString(" "), "", first.mScore, SuggestedWordInfo.KIND_PREDICTION,
-            first.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+        return phrases
     }
 
     /** get suggestions based on the current ngram context, with an empty typed word (that's what next word suggestions do)  */
@@ -402,6 +405,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         const val SESSION_ID_TYPING = 0
         const val SESSION_ID_GESTURE = 0
 
+        private const val MAX_PHRASE_STARTS = 6
         private const val MAX_PHRASE_WORDS = 3
         private const val PHRASE_CANDIDATES = 3
 

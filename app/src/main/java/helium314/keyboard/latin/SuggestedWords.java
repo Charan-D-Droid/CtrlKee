@@ -66,6 +66,9 @@ public class SuggestedWords {
     protected final ArrayList<SuggestedWordInfo> mSuggestedWordInfoList;
     @Nullable
     public final ArrayList<SuggestedWordInfo> mRawSuggestions;
+    /** Sentence continuations (one to three words) for next-word predictions; shown over the letter keys, not in the strip. */
+    @Nullable
+    public ArrayList<SuggestedWordInfo> mPhrases;
 
     public SuggestedWords(@NonNull final ArrayList<SuggestedWordInfo> suggestedWordInfoList,
             @Nullable final ArrayList<SuggestedWordInfo> rawSuggestions,
