@@ -6,6 +6,7 @@
   ],
   [
     { "label": "symbol_alpha", "width": 0.15 },
+    { "label": "ctrl" },
     { "$": "variation_selector",
       "default":  { "label": "comma", "labelFlags": 1073741824 },
       "email":    { "label": "@", "labelFlags": 1073741824, "groupId": 1, "type": "function" },
