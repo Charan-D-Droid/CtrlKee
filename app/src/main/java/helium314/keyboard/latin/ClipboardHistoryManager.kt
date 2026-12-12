@@ -7,6 +7,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import android.text.InputType
 import android.text.TextUtils
@@ -76,6 +77,8 @@ class ClipboardHistoryManager(
         if (clipData.itemCount == 0) return
         val clipItem = clipData.getItemAt(0) ?: return
         val description = clipData.description ?: return
+        // password managers and the OTP chip mark secrets as sensitive: never store those in history
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
         val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
 
         if (description.hasMimeType("text/*")) {

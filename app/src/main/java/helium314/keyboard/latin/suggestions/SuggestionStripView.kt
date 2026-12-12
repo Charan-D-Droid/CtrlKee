@@ -6,7 +6,12 @@
 package helium314.keyboard.latin.suggestions
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
+import android.os.PersistableBundle
+import android.widget.Toast
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.graphics.Color
@@ -166,6 +171,19 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             val code = view.tag as? String ?: return@setOnClickListener
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
             listener.onOtpChosen(code)
+        }
+        // long press = copy only (e.g. to paste into another app); flagged sensitive so it is hidden in clipboard previews
+        // and kept out of CtrlKee's own clipboard history
+        setOnLongClickListener { view ->
+            val code = view.tag as? String ?: return@setOnLongClickListener false
+            val clip = ClipData.newPlainText("OTP", code)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+            AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
+            // Android 13+ shows its own "copied" confirmation
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, "Copied $code", Toast.LENGTH_SHORT).show()
+            true
         }
     }
 
