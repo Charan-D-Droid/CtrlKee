@@ -466,6 +466,18 @@ class SuggestTest {
         assertEquals(listOf("BUR", "BUT", "BUR", "BIT", "BUY", "😢", "BUTTER"), result4.mSuggestedWordInfoList.map { it.mWord })
     }
 
+    @Test fun `always use middle suggestion enters the best suggestion for a word that is not in the dictionary`() {
+        enableAutocorrect(confidenceModest)
+        tapTypingSuggestions = suggestionResults(listOf(suggestion("but", 100), suggestion("bit", 90)))
+        assert(!getSuggestedWords(false, "bur", CapsMode.OFF).mWillAutoCorrect) // too unsure for normal autocorrect
+
+        latinIME.prefs().edit { putBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, true) }
+        val result = getSuggestedWords(false, "bur", CapsMode.OFF)
+        assert(result.mWillAutoCorrect)
+        assertEquals("but", result.getInfo(SuggestedWords.INDEX_OF_AUTO_CORRECTION).mWord)
+        assert(result.mSuggestedWordInfoList.any { it.mWord == "bur" }) // typed word can still be picked
+    }
+
     @Test fun `suggestions use manual caps modes`() {
         // added in https://github.com/HeliBorg/HeliBoard/pull/1807 / cb0eae695f0cbd061e5bbcc416d6e14d18d869d8
         // manual caps mode can be set any time, even if there are already suggestions

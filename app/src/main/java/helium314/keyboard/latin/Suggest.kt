@@ -92,7 +92,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
 
-        val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
+        val (allowsToBeAutoCorrected, naturalAutoCorrection) = shouldBeAutoCorrected(
             trailingSingleQuotesCount,
             capitalizedTypedWord,
             suggestionsContainer.firstOrNull(),
@@ -109,6 +109,15 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             firstOccurrenceOfTypedWordInSuggestions,
             typedWordFirstOccurrenceWordInfo
         )
+        // "Always use middle suggestion": a word that is not in the dictionary gets the best suggestion on space,
+        // also when it is not confident enough for normal auto-correction. The typed word stays selectable on the left.
+        val topSuggestion = suggestionsContainer.firstOrNull()
+        val useMiddleSuggestion = Settings.getValues().mCenterSuggestionTextToEnter && isCorrectionEnabled
+            && !naturalAutoCorrection && allowsToBeAutoCorrected && !resultsArePredictions
+            && typedWordString.isNotEmpty() && !wordComposer.isCursorFrontOrMiddleOfComposingWord
+            && topSuggestion != null && !topSuggestion.isEmoji()
+            && !topSuggestion.mWord.equals(capitalizedTypedWord, ignoreCase = true)
+        val hasAutoCorrection = naturalAutoCorrection || useMiddleSuggestion
         val typedWordInfo = SuggestedWordInfo(typedWordString, "", SuggestedWordInfo.MAX_SCORE,
             SuggestedWordInfo.KIND_TYPED, typedWordFirstOccurrenceWordInfo?.mSourceDict ?: Dictionary.DICTIONARY_USER_TYPED,
             SuggestedWordInfo.NOT_AN_INDEX , SuggestedWordInfo.NOT_A_CONFIDENCE)
