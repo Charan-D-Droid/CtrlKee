@@ -25,7 +25,7 @@
 Chips need Android 11+. Older Android shows KeePassDX's popup. CtrlKee never reads your database or holds secrets.
 
 ## Turn on swipe typing
-Google's gesture library can't be bundled in an open-source app, so load it once: CtrlKee Settings → **Gesture Typing** (6th item) → load the library file for your phone (arm64 libraries are in the [OpenBoard project](https://github.com/erkserkserks/openboard)). Swipe typing works after that.
+Google's gesture library can't be bundled in an open-source app, so load it once: CtrlKee Settings → **Advanced** → **Load gesture typing library** → pick the library file for your phone (arm64 libraries are in the [OpenBoard project](https://github.com/erkserkserks/openboard)). After that a **Gesture Typing** entry appears in the main settings list and swipe typing works.
 
 ## Telugu in English letters
 Settings → Languages & Layouts → search "Telugu" → switch on **Telugu (English letters)**. It uses a QWERTY layout and a bundled dictionary of Romanized Telugu, so "em chestunnav", "bagunnava", "ela unnav" are suggested and not auto-corrected. To also type English words in the same language, open that language and set **Multilingual typing** to English. The keyboard learns the words you type.

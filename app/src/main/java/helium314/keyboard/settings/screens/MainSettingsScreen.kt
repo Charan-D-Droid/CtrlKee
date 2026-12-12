@@ -94,6 +94,13 @@ fun MainSettingsScreen(
                         onClick = onClickGestureTyping,
                         icon = R.drawable.ic_settings_gesture
                     ) { NextScreenIcon() }
+                else // the real gesture screen only exists once the library is loaded, so point new users to the loader
+                    Preference(
+                        name = stringResource(R.string.swipe_setup_title),
+                        description = stringResource(R.string.swipe_setup_summary),
+                        onClick = onClickAdvanced,
+                        icon = R.drawable.ic_settings_gesture
+                    ) { NextScreenIcon() }
                 // we don't even show the menu if data gathering phase ended more than 2 weeks ago
                 if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS)
                     Preference(
