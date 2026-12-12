@@ -38,7 +38,7 @@ Each release has two APKs:
 Neither build has the INTERNET permission.
 
 ## One-time codes (OTP)
-Only in the `-otp` build. A chip with the code and where it came from appears first in the suggestion row. Tap it to type the code, long-press to copy it. Codes stay in memory for 5 minutes and are never saved or logged.
+Only in the `-otp` build. A chip with the code and where it came from appears first in the suggestion row. Tap it to type the code, long-press to copy it. Codes stay on the chip for 5 minutes. Message text is never saved or logged. The code itself is also added to the clipboard history as a pinned entry (so it is never cleared); turn this off with *Keep OTP codes in clipboard history*.
 - **SMS (recommended):** Settings → Text correction → *Allow SMS access*. CtrlKee only asks for permission to *receive* SMS. It cannot read your inbox or send messages.
 - **Email and other apps:** Settings → Text correction → *Allow notification access*. Android 15+ hides OTP text in notifications from apps like this, so use SMS access for text messages.
 - **Sideloaded APK?** If Android greys these settings out: Settings → Apps → CtrlKee → ⋮ (top right) → **Allow restricted settings**, then try again.

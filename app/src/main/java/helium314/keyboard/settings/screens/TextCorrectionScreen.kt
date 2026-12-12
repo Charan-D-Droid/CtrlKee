@@ -98,6 +98,7 @@ fun TextCorrectionScreen(
             Settings.PREF_PUNCTUATION_SUGGESTIONS else null,
         Settings.PREF_SUGGEST_CLIPBOARD_CONTENT,
         if (BuildConfig.OTP_SUPPORTED) Settings.PREF_OTP_SUGGESTIONS else null,
+        if (BuildConfig.OTP_SUPPORTED) Settings.PREF_OTP_TO_CLIPBOARD else null,
         if (BuildConfig.OTP_SUPPORTED) OTP_SMS_ACCESS else null,
         if (BuildConfig.OTP_SUPPORTED) OTP_NOTIFICATION_ACCESS else null,
         Settings.PREF_USE_CONTACTS,
@@ -259,6 +260,9 @@ fun createCorrectionSettings(context: Context) = listOf(
     Setting(context, Settings.PREF_OTP_SUGGESTIONS, R.string.otp_suggestions, R.string.otp_suggestions_summary) {
         SwitchPreference(it, Defaults.PREF_OTP_SUGGESTIONS)
     },
+    Setting(context, Settings.PREF_OTP_TO_CLIPBOARD, R.string.otp_to_clipboard, R.string.otp_to_clipboard_summary) {
+        SwitchPreference(it, Defaults.PREF_OTP_TO_CLIPBOARD)
+    },
     Setting(context, OTP_SMS_ACCESS, R.string.otp_sms_access) {
         val ctx = LocalContext.current
         // recomputed each composition; the launcher result triggers one
@@ -324,7 +328,7 @@ fun createCorrectionSettings(context: Context) = listOf(
         SwitchPreference(it, Defaults.PREF_SPELLCHECK_SUGGEST)
     },
 // the OTP build is the only one that declares the SMS / notification permissions, so only it shows (and searches) these settings
-).filter { BuildConfig.OTP_SUPPORTED || it.key !in setOf(Settings.PREF_OTP_SUGGESTIONS, OTP_SMS_ACCESS, OTP_NOTIFICATION_ACCESS) }
+).filter { BuildConfig.OTP_SUPPORTED || it.key !in setOf(Settings.PREF_OTP_SUGGESTIONS, Settings.PREF_OTP_TO_CLIPBOARD, OTP_SMS_ACCESS, OTP_NOTIFICATION_ACCESS) }
 
 @Preview
 @Composable

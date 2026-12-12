@@ -92,6 +92,8 @@
     <!-- Option to show shortcut key to emoji palettes -->
     <string name="show_emoji_key">Emoji key</string>
     <string name="show_ctrl_key">Ctrl key</string>
+    <string name="otp_to_clipboard">Keep OTP codes in clipboard history</string>
+    <string name="otp_to_clipboard_summary">Adds every code to the clipboard history and pins it, so it is never cleared. Only the code is saved, on this phone, until you remove it.</string>
     <string name="show_ctrl_key_summary">Show Ctrl next to the symbols key. Turn off to get the usual bottom row.</string>
     <!-- Option to show shortcut key to d-pad -->
     <string name="show_dpad_key">D-pad key</string>
@@ -194,9 +196,9 @@
     <!-- Description for the "suggest clipboard content" option. This makes the primary clipboard content visible in the suggestion strip view. -->
     <string name="suggest_clipboard_content_summary">Show recently copied clipboard content as a suggestion</string>
     <string name="otp_suggestions">OTP codes in suggestion bar</string>
-    <string name="otp_suggestions_summary">Shows one-time codes from SMS and email notifications above the keys. Codes are kept in memory for 5 minutes and never stored.</string>
+    <string name="otp_suggestions_summary">Shows one-time codes from SMS and email notifications above the keys. The chip stays for 5 minutes. Message text is never stored; see the clipboard option below for the code itself.</string>
     <string name="otp_sms_access">Allow SMS access (recommended)</string>
-    <string name="otp_sms_access_granted">SMS access granted. Codes are read from incoming texts only to show them here; texts are never stored.</string>
+    <string name="otp_sms_access_granted">SMS access granted. Codes are read from incoming texts only to show them here; message texts are never stored.</string>
     <string name="otp_sms_access_missing">Tap to allow. If it is greyed out on a sideloaded app: App info, three-dot menu, \"Allow restricted settings\".</string>
     <string name="otp_notification_access">Allow notification access</string>
     <string name="otp_notification_access_granted">Notification access granted. Used for email and other apps (Android hides SMS codes from notifications).</string>

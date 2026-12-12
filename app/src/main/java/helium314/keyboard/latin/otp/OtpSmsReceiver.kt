@@ -18,5 +18,6 @@ class OtpSmsReceiver : BroadcastReceiver() {
         val body = msgs.joinToString("") { it.messageBody.orEmpty() }
         val code = OtpExtractor.extract(body) ?: return
         OtpStore.put(OtpCode(code, msgs[0].originatingAddress ?: "SMS", System.currentTimeMillis()))
+        OtpClipboard.save(context, code)
     }
 }

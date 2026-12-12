@@ -18,7 +18,8 @@
         <receiver android:name="helium314.keyboard.latin.otp.OtpSmsReceiver"
                 android:permission="android.permission.BROADCAST_SMS"
                 android:exported="true">
-            <intent-filter>
+            <!-- SMS_RECEIVED is an ordered broadcast: with the default priority we ran about 9 s late, behind other apps -->
+            <intent-filter android:priority="999">
                 <action android:name="android.provider.Telephony.SMS_RECEIVED" />
             </intent-filter>
         </receiver>

@@ -26,5 +26,6 @@ class OtpNotificationListener : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
         } catch (_: Exception) { sbn.packageName }
         OtpStore.put(OtpCode(code, label, sbn.postTime))
+        OtpClipboard.save(this, code)
     }
 }

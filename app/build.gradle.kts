@@ -13,8 +13,8 @@ android {
         applicationId = "dev.nagasricharan.ctrlkee"
         minSdk = 21
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.5.0"
+        versionCode = 9
+        versionName = "1.5.1"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
