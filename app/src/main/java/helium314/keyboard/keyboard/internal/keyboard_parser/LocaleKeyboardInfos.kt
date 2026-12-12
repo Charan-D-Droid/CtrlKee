@@ -35,11 +35,13 @@ class LocaleKeyboardInfos(dataStream: InputStream?, locale: Locale) {
     val currencyKey = getCurrencyKey(locale)
     var localizedNumberKeys: List<String>? = null
         private set
-    val hasZwnjKey = when (locale.language) { // todo: move to the info file
+    // Telugu written in English letters (te-Latn) is a plain Latin keyboard
+    private val textLanguage = if (locale.language == "te" && locale.script == "Latn") "" else locale.language
+    val hasZwnjKey = when (textLanguage) { // todo: move to the info file
         "fa", "ne", "kn", "te" -> true
         else -> false
     }
-    val labelFlags = when (locale.language) { // todo: move to the info file
+    val labelFlags = when (textLanguage) { // todo: move to the info file
         "hy", "ar", "be", "fa", "hi", "lo", "mr", "ne", "th", "ur" -> Key.LABEL_FLAGS_FONT_NORMAL
         "km", "ml", "si", "ta", "te" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE
         "kn" -> Key.LABEL_FLAGS_FONT_NORMAL or Key.LABEL_FLAGS_AUTO_X_SCALE or Key.LABEL_FLAGS_FOLLOW_KEY_LETTER_RATIO

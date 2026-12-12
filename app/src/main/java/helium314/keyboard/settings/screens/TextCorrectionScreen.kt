@@ -3,6 +3,8 @@ package helium314.keyboard.settings.screens
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationManagerCompat
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,6 +47,9 @@ import androidx.core.content.edit
 import helium314.keyboard.keyboard.internal.PopupKeySpec
 import helium314.keyboard.settings.preferences.SliderPreference
 import helium314.keyboard.settings.preferences.TextInputPreference
+
+private const val OTP_SMS_ACCESS = "otp_sms_access"
+private const val OTP_NOTIFICATION_ACCESS = "otp_notification_access"
 
 @Composable
 fun TextCorrectionScreen(
@@ -91,6 +96,9 @@ fun TextCorrectionScreen(
         if (prefs.getBoolean(Settings.PREF_SUGGEST_PUNCTUATION, Defaults.PREF_SUGGEST_PUNCTUATION))
             Settings.PREF_PUNCTUATION_SUGGESTIONS else null,
         Settings.PREF_SUGGEST_CLIPBOARD_CONTENT,
+        Settings.PREF_OTP_SUGGESTIONS,
+        OTP_SMS_ACCESS,
+        OTP_NOTIFICATION_ACCESS,
         Settings.PREF_USE_CONTACTS,
         Settings.PREF_USE_APPS,
         if (prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS))
@@ -246,6 +254,30 @@ fun createCorrectionSettings(context: Context) = listOf(
         R.string.suggest_clipboard_content, R.string.suggest_clipboard_content_summary
     ) {
         SwitchPreference(it, Defaults.PREF_SUGGEST_CLIPBOARD_CONTENT)
+    },
+    Setting(context, Settings.PREF_OTP_SUGGESTIONS, R.string.otp_suggestions, R.string.otp_suggestions_summary) {
+        SwitchPreference(it, Defaults.PREF_OTP_SUGGESTIONS)
+    },
+    Setting(context, OTP_SMS_ACCESS, R.string.otp_sms_access) {
+        val ctx = LocalContext.current
+        // recomputed each composition; the launcher result triggers one
+        var granted by remember { mutableStateOf(false) }
+        granted = PermissionsUtil.checkAllPermissionsGranted(ctx, Manifest.permission.RECEIVE_SMS)
+        val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
+        Preference(
+            name = stringResource(R.string.otp_sms_access),
+            description = stringResource(if (granted) R.string.otp_sms_access_granted else R.string.otp_sms_access_missing),
+            onClick = { if (!granted) launcher.launch(Manifest.permission.RECEIVE_SMS) },
+        )
+    },
+    Setting(context, OTP_NOTIFICATION_ACCESS, R.string.otp_notification_access) {
+        val ctx = LocalContext.current
+        val granted = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
+        Preference(
+            name = stringResource(R.string.otp_notification_access),
+            description = stringResource(if (granted) R.string.otp_notification_access_granted else R.string.otp_notification_access_missing),
+            onClick = { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
+        )
     },
     Setting(context, Settings.PREF_USE_CONTACTS,
         R.string.use_contacts_dict, R.string.use_contacts_dict_summary

@@ -560,6 +560,13 @@ public class LatinIME extends InputMethodService implements
 
         loadSettings();
         mClipboardHistoryManager.onCreate();
+        helium314.keyboard.latin.otp.OtpStore.INSTANCE.setOnChanged(() -> {
+            // may be called from any thread; re-render the chip on the main thread
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (hasSuggestionStripView()) mSuggestionStripView.updateOtp();
+            });
+            return kotlin.Unit.INSTANCE;
+        });
         mHandler.onCreate();
         if (FoldableUtils.INSTANCE.isFoldable())
             foldableObserver = new FoldableUtils.FoldableObserver(this);
@@ -706,6 +713,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
+        helium314.keyboard.latin.otp.OtpStore.INSTANCE.setOnChanged(null);
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -1153,6 +1161,12 @@ public class LatinIME extends InputMethodService implements
     public void requestHideSelf(int flags) {
         super.requestHideSelf(flags);
         Log.i(TAG, "requestHideSelf: " + flags);
+    }
+
+    @Override
+    public void onOtpChosen(final String code) {
+        onTextInput(code);
+        helium314.keyboard.latin.otp.OtpStore.INSTANCE.consume(code);
     }
 
     @Override

@@ -160,6 +160,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_SHOW_HINTS = "show_hints";
     public static final String PREF_STRETCH_SHORT_ROWS = "stretch_short_rows";
     public static final String PREF_FLICK_PREDICTIONS = "flick_predictions";
+    public static final String PREF_OTP_SUGGESTIONS = "otp_suggestions";
     public static final String PREF_PHRASE_PREDICTIONS = "phrase_predictions";
     public static final String PREF_KEYBOARD_PRESET = "keyboard_preset";
     public static final String PREF_POPUP_KEYS_ORDER = "popup_keys_order";

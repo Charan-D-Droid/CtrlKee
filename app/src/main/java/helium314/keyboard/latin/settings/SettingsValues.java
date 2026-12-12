@@ -74,6 +74,7 @@ public class SettingsValues {
     public final boolean mShowNumberRowHints;
     public final boolean mShowsHints;
     public final boolean mFlickPredictions;
+    public final boolean mOtpSuggestions;
     public final boolean mPhrasePredictions;
     public final boolean mShowsPopupHints;
     public final boolean mShowTldPopupKeys;
@@ -213,6 +214,7 @@ public class SettingsValues {
         mShowNumberRowHints = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_HINTS, Defaults.PREF_SHOW_NUMBER_ROW_HINTS);
         mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
         mFlickPredictions = prefs.getBoolean(Settings.PREF_FLICK_PREDICTIONS, Defaults.PREF_FLICK_PREDICTIONS);
+        mOtpSuggestions = prefs.getBoolean(Settings.PREF_OTP_SUGGESTIONS, Defaults.PREF_OTP_SUGGESTIONS);
         mPhrasePredictions = prefs.getBoolean(Settings.PREF_PHRASE_PREDICTIONS, Defaults.PREF_PHRASE_PREDICTIONS);
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);

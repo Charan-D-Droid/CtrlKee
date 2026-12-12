@@ -349,8 +349,18 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         }
 
         val autocorrectCapitalization = addCapitalizedSuggestion && Settings.getValues().mAutoCorrectCapitalizedSuggestion && isCorrectionEnabled && !wordComposer.isCursorFrontOrMiddleOfComposingWord
-        return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, pseudoTypedWordInfo, true,
+        val result = SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, pseudoTypedWordInfo, true,
             autocorrectCapitalization, false, inputStyle, sequenceNumber)
+        // a swipe is finished without a space, so the words that may follow the swiped word are offered right away
+        // (not while the finger is still moving: the flick words ignore those updates anyway)
+        val swiped = pseudoTypedWordInfo?.mWord
+        if (inputStyle == SuggestedWords.INPUT_STYLE_TAIL_BATCH && swiped != null
+            && pseudoTypedWordInfo.isKindOf(SuggestedWordInfo.KIND_TYPED).not()
+            && Settings.getValues().mPhrasePredictions && Settings.getValues().mFlickPredictions
+            && swiped.isNotEmpty() && swiped.all { it.isLetter() || it == '\'' }) {
+            result.mPhrases = buildContinuations(swiped, ngramContext, keyboard, inputStyle, settingsValuesForSuggestion)
+        }
+        return result
     }
 
     private fun useDefaultEmojiSkinTone(suggestionsList: ArrayList<SuggestedWordInfo>) {

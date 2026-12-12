@@ -10,6 +10,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.graphics.Color
+import android.graphics.Typeface
+import android.view.Gravity
+import helium314.keyboard.latin.otp.OtpStore
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
@@ -81,6 +84,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun removeSuggestion(word: String?)
         fun removeExternalSuggestions()
         fun onSwipeDownOnToolbar()
+        fun onOtpChosen(code: String)
     }
 
     private val moreSuggestionsContainer: View
@@ -124,6 +128,66 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val defaultToolbarBackground: Drawable = toolbarExpandKey.background
     private val enabledToolKeyBackground = GradientDrawable()
     private var direction = 1 // 1 if LTR, -1 if RTL
+
+    // OTP chip: a sibling of the suggestions strip (not inside it), so it stays visible whether the toolbar is collapsed or expanded
+    // and the layout helper's width calculation for the suggestions is unaffected
+    private val otpCodeView = TextView(context).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        setTypeface(typeface, Typeface.BOLD)
+        includeFontPadding = false
+        maxLines = 1
+        gravity = Gravity.CENTER
+    }
+    private val otpSourceView = TextView(context).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+        includeFontPadding = false
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        gravity = Gravity.CENTER
+    }
+    private val otpChip = LinearLayout(context).apply {
+        val colors = Settings.getValues().mColors
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(10.dpToPx(resources), 0, 10.dpToPx(resources), 0)
+        background = GradientDrawable().apply {
+            cornerRadius = 16.dpToPx(resources).toFloat()
+            setColor(colors.get(ColorType.ACTION_KEY_BACKGROUND) or -0x1000000)
+        }
+        otpCodeView.setTextColor(colors.get(ColorType.ACTION_KEY_ICON))
+        otpSourceView.setTextColor(colors.get(ColorType.ACTION_KEY_ICON))
+        addView(otpCodeView)
+        addView(otpSourceView)
+        layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT).apply {
+            setMargins(4.dpToPx(resources), 3.dpToPx(resources), 4.dpToPx(resources), 3.dpToPx(resources))
+        }
+        isVisible = false
+        setOnClickListener { view ->
+            val code = view.tag as? String ?: return@setOnClickListener
+            AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, view, HapticEvent.KEY_PRESS)
+            listener.onOtpChosen(code)
+        }
+    }
+
+    init {
+        // toolbar must not push the chip out of the row
+        (toolbarContainer.layoutParams as LinearLayout.LayoutParams).apply { width = 0; weight = 1f }
+        (toolbarContainer.parent as ViewGroup).addView(otpChip, (toolbarContainer.parent as ViewGroup).indexOfChild(toolbarContainer))
+    }
+
+    /** Shows the newest unexpired OTP chip, or hides it. Cheap; call on every strip update. */
+    fun updateOtp() {
+        val otp = if (Settings.getValues().mOtpSuggestions) OtpStore.latest() else null
+        if (otp == null) {
+            otpChip.isVisible = false
+            return
+        }
+        otpChip.tag = otp.code
+        otpCodeView.text = otp.code
+        otpSourceView.text = otp.source
+        otpChip.contentDescription = "${otp.code}, ${otp.source}"
+        otpChip.isVisible = true
+    }
 
     private val toolbarKeyLayoutParams = LinearLayout.LayoutParams(
         resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width),
@@ -276,6 +340,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
 
         if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
+        updateOtp()
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {
@@ -522,6 +587,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
         pinnedKeys.visibility = suggestionsStrip.visibility
         isExternalSuggestionVisible = false
+        updateOtp()
     }
 
     private fun addKeyToPinnedKeys(pinnedKey: ToolbarKey) {

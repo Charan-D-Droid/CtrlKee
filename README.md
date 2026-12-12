@@ -3,7 +3,9 @@
 **Swipe fast. Fill safe.**
 
 ## Features
-- Swipe typing (load the gesture library: Settings → Text correction / Gesture typing → load library)
+- Swipe typing (needs a one-time step, see "Turn on swipe typing" below)
+- Telugu in English letters ("Tenglish"): add the language "Telugu (English letters)" in Languages & Layouts
+- One-time codes (OTP) from SMS and email shown as a tappable chip above the keys
 - Next-word prediction and autocorrect
 - Clipboard history
 - Emoji
@@ -22,6 +24,19 @@
 
 Chips need Android 11+. Older Android shows KeePassDX's popup. CtrlKee never reads your database or holds secrets.
 
+## Turn on swipe typing
+Google's gesture library can't be bundled in an open-source app, so load it once: CtrlKee Settings → **Gesture Typing** (6th item) → load the library file for your phone (arm64 libraries are in the [OpenBoard project](https://github.com/erkserkserks/openboard)). Swipe typing works after that.
+
+## Telugu in English letters
+Settings → Languages & Layouts → search "Telugu" → switch on **Telugu (English letters)**. It uses a QWERTY layout and a bundled dictionary of Romanized Telugu, so "em chestunnav", "bagunnava", "ela unnav" are suggested and not auto-corrected. To also type English words in the same language, open that language and set **Multilingual typing** to English. The keyboard learns the words you type.
+
+## One-time codes (OTP)
+A chip with the code and where it came from appears first in the suggestion row. Tap it to type the code. Codes stay in memory for 5 minutes and are never saved or logged.
+- **SMS (recommended):** Settings → Text correction → *Allow SMS access*. CtrlKee only asks for permission to *receive* SMS. It cannot read your inbox or send messages.
+- **Email and other apps:** Settings → Text correction → *Allow notification access*. Android 15+ hides OTP text in notifications from apps like this, so use SMS access for text messages.
+- **Sideloaded APK?** If Android greys these settings out: Settings → Apps → CtrlKee → ⋮ (top right) → **Allow restricted settings**, then try again.
+- Turn it off any time with *OTP codes in suggestion bar*.
+
 ## Build
 ```
 ./gradlew :app:assembleDebug
@@ -29,3 +44,5 @@ Chips need Android 11+. Older Android shows KeePassDX's popup. CtrlKee never rea
 
 ## Credits and license
 CtrlKee is a fork of [HeliBoard](https://github.com/HeliBorg/HeliBoard) (GPL-3.0), itself based on AOSP LatinIME. Licensed GPL-3.0-only. See the `LICENSE*` files.
+
+The Telugu (English letters) dictionary is built from the [Dakshina dataset](https://github.com/google-research-datasets/dakshina) (Google Research, CC BY-SA 4.0) plus a hand-written list of chat phrases. The build scripts are in `tools/build_tenglish.py` and `tools/seed_tenglish.txt`. The `.dict` is made with `dicttool_aosp.jar` from [aosp-dictionaries](https://codeberg.org/Helium314/aosp-dictionaries).

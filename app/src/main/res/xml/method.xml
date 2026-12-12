@@ -480,6 +480,16 @@
         android:imeSubtypeExtraValue="KeyboardLayoutSet=MAIN:hindi_phonetic,EmojiCapable"
         android:isAsciiCapable="false"
     />
+    <!-- Telugu written in English letters (qwerty layout, bundled main_te_zz dictionary) -->
+    <subtype android:icon="@drawable/ic_ime_switcher"
+        android:label="@string/subtype_te_Latn"
+        android:subtypeId="0x2f5a91c3"
+        android:imeSubtypeLocale="te_ZZ"
+        android:languageTag="te-Latn"
+        android:imeSubtypeMode="keyboard"
+        android:imeSubtypeExtraValue="AsciiCapable,EmojiCapable"
+        android:isAsciiCapable="true"
+    />
     <!-- This Hinglish keyboard is a preliminary layout.
            This isn't based on the final specification.
            Was disabled because there is no LM yet, and this layout does not offer anything different. -->
