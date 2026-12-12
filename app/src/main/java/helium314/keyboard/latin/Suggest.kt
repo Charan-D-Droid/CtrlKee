@@ -345,6 +345,13 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             pseudoTypedWord, suggestionsContainer,
             getNextWordSuggestions(ngramContext, keyboard, inputStyle, settingsValuesForSuggestion), rejected
         )
+        // "Always use middle suggestion": the strip hides the word that was just inserted and would show the runner-up
+        // in the middle, so what is in the middle is not what space keeps. Show the inserted word in the middle instead,
+        // with the alternatives on both sides.
+        if (Settings.getValues().mCenterSuggestionTextToEnter && inputStyle != SuggestedWords.INPUT_STYLE_UPDATE_BATCH
+            && pseudoTypedWordInfo != null && suggestionsContainer.isNotEmpty()) {
+            suggestionsContainer.add(1, pseudoTypedWordInfo)
+        }
         val suggestionsList = if (SuggestionStripView.DEBUG_SUGGESTIONS && suggestionsContainer.isNotEmpty()) {
             getSuggestionsInfoListWithDebugInfo(suggestionResults.first().mWord, suggestionsContainer)
         } else {

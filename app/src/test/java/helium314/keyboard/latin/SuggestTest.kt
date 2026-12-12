@@ -478,6 +478,19 @@ class SuggestTest {
         assert(result.mSuggestedWordInfoList.any { it.mWord == "bur" }) // typed word can still be picked
     }
 
+    @Test fun `always use middle suggestion shows the swiped word in the middle`() {
+        glideTypingSuggestions = suggestionResults(listOf(suggestion("hello", 100), suggestion("help", 90), suggestion("hero", 80)))
+        // normally the strip middle (index 1) is the runner-up, not the inserted word
+        val normal = getSuggestedWords(true, "", CapsMode.OFF)
+        assertEquals("help", normal.getInfo(1).mWord)
+
+        latinIME.prefs().edit { putBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, true) }
+        val result = getSuggestedWords(true, "", CapsMode.OFF)
+        assertEquals("hello", result.mTypedWordInfo?.mWord) // what gets inserted
+        assertEquals("hello", result.getInfo(1).mWord) // what the strip shows in the middle
+        assertEquals(listOf("hello", "hello", "help", "hero"), result.mSuggestedWordInfoList.map { it.mWord })
+    }
+
     @Test fun `suggestions use manual caps modes`() {
         // added in https://github.com/HeliBorg/HeliBoard/pull/1807 / cb0eae695f0cbd061e5bbcc416d6e14d18d869d8
         // manual caps mode can be set any time, even if there are already suggestions
