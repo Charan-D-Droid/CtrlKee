@@ -93,7 +93,7 @@
     <string name="show_emoji_key">Emoji key</string>
     <string name="show_ctrl_key">Ctrl key</string>
     <string name="otp_to_clipboard">Keep OTP codes in clipboard history</string>
-    <string name="otp_to_clipboard_summary">Adds every code to the clipboard history and pins it, so it is never cleared. Only the code is saved, on this phone, until you remove it.</string>
+    <string name="otp_to_clipboard_summary">Adds every code to the clipboard history and pins it, so it is never cleared. Needs clipboard history to be on. Only the code is saved, on this phone, until you remove it.</string>
     <string name="show_ctrl_key_summary">Show Ctrl next to the symbols key. Turn off to get the usual bottom row.</string>
     <!-- Option to show shortcut key to d-pad -->
     <string name="show_dpad_key">D-pad key</string>

@@ -13,7 +13,10 @@ import helium314.keyboard.latin.utils.prefs
  */
 object OtpClipboard {
     fun save(context: Context, code: String) {
-        if (!context.prefs().getBoolean(Settings.PREF_OTP_TO_CLIPBOARD, Defaults.PREF_OTP_TO_CLIPBOARD)) return
+        val prefs = context.prefs()
+        if (!prefs.getBoolean(Settings.PREF_OTP_TO_CLIPBOARD, Defaults.PREF_OTP_TO_CLIPBOARD)) return
+        // history off means the user doesn't want clipboard data kept on disk
+        if (!prefs.getBoolean(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY)) return
         ClipboardDao.getInstance(context)?.addClip(System.currentTimeMillis(), true, code)
     }
 }
