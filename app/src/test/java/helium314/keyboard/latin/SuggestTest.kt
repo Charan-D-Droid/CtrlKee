@@ -57,7 +57,8 @@ class SuggestTest {
     }
 
     @BeforeTest fun reset() {
-        latinIME.prefs().edit { clear() }
+        // autocorrect must be off unless a test enables it (CtrlKee defaults "more auto-correction" to on)
+        latinIME.prefs().edit { clear(); putBoolean(Settings.PREF_MORE_AUTO_CORRECTION, false) }
         currentTypingLocale = Locale.ENGLISH
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())
