@@ -73,6 +73,7 @@ fun LoadGestureLibPreference(setting: Setting) {
     }
     Preference(
         name = setting.title,
+        description = setting.description,
         onClick = { showDialog = true }
     )
     if (showDialog) {

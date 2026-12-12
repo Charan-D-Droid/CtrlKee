@@ -91,6 +91,8 @@
     <string name="language_switch_key_behavior">Language switch key behavior</string>
     <!-- Option to show shortcut key to emoji palettes -->
     <string name="show_emoji_key">Emoji key</string>
+    <string name="show_ctrl_key">Ctrl key</string>
+    <string name="show_ctrl_key_summary">Show Ctrl next to the symbols key. Turn off to get the usual bottom row.</string>
     <!-- Option to show shortcut key to d-pad -->
     <string name="show_dpad_key">D-pad key</string>
     <!-- Units abbreviation for the duration (milliseconds) -->
@@ -268,8 +270,8 @@
     <!-- Clarification which locales are available for multilingual typing -->
     <string name="locales_with_dict">Languages with dictionaries</string>
     <!-- Preferences item for loading an external gesture typing library -->
-    <string name="swipe_setup_title">Swipe typing (needs setup)</string>
-    <string name="swipe_setup_summary">Not on yet. Open Advanced, then \"Load gesture typing library\" and pick the library file for your phone.</string>
+    <string name="swipe_setup_title">Turn on swipe typing</string>
+    <string name="swipe_setup_summary">Needs a one-time library file for your phone. Tap to choose it.</string>
     <string name="load_gesture_library">Load gesture typing library</string>
     <!-- Description for "load_gesture_library" option -->
     <string name="load_gesture_library_summary">Provide a native library to enable swipe (gesture) typing</string>

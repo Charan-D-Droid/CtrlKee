@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.permissions.PermissionsUtil
 import helium314.keyboard.latin.settings.Defaults
@@ -96,9 +97,9 @@ fun TextCorrectionScreen(
         if (prefs.getBoolean(Settings.PREF_SUGGEST_PUNCTUATION, Defaults.PREF_SUGGEST_PUNCTUATION))
             Settings.PREF_PUNCTUATION_SUGGESTIONS else null,
         Settings.PREF_SUGGEST_CLIPBOARD_CONTENT,
-        Settings.PREF_OTP_SUGGESTIONS,
-        OTP_SMS_ACCESS,
-        OTP_NOTIFICATION_ACCESS,
+        if (BuildConfig.OTP_SUPPORTED) Settings.PREF_OTP_SUGGESTIONS else null,
+        if (BuildConfig.OTP_SUPPORTED) OTP_SMS_ACCESS else null,
+        if (BuildConfig.OTP_SUPPORTED) OTP_NOTIFICATION_ACCESS else null,
         Settings.PREF_USE_CONTACTS,
         Settings.PREF_USE_APPS,
         if (prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, Defaults.PREF_KEY_USE_PERSONALIZED_DICTS))
@@ -322,7 +323,8 @@ fun createCorrectionSettings(context: Context) = listOf(
     ) {
         SwitchPreference(it, Defaults.PREF_SPELLCHECK_SUGGEST)
     },
-)
+// the OTP build is the only one that declares the SMS / notification permissions, so only it shows (and searches) these settings
+).filter { BuildConfig.OTP_SUPPORTED || it.key !in setOf(Settings.PREF_OTP_SUGGESTIONS, OTP_SMS_ACCESS, OTP_NOTIFICATION_ACCESS) }
 
 @Preview
 @Composable

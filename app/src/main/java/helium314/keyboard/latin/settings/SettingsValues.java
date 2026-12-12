@@ -26,6 +26,7 @@ import helium314.keyboard.keyboard.internal.KeyboardState;
 import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos;
 import helium314.keyboard.latin.InputAttributes;
 import helium314.keyboard.latin.PunctuationSuggestions;
+import helium314.keyboard.latin.BuildConfig;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.RichInputMethodManager;
 import helium314.keyboard.latin.common.Colors;
@@ -214,7 +215,7 @@ public class SettingsValues {
         mShowNumberRowHints = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_HINTS, Defaults.PREF_SHOW_NUMBER_ROW_HINTS);
         mShowsHints = prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS);
         mFlickPredictions = prefs.getBoolean(Settings.PREF_FLICK_PREDICTIONS, Defaults.PREF_FLICK_PREDICTIONS);
-        mOtpSuggestions = prefs.getBoolean(Settings.PREF_OTP_SUGGESTIONS, Defaults.PREF_OTP_SUGGESTIONS);
+        mOtpSuggestions = BuildConfig.OTP_SUPPORTED && prefs.getBoolean(Settings.PREF_OTP_SUGGESTIONS, Defaults.PREF_OTP_SUGGESTIONS);
         mPhrasePredictions = prefs.getBoolean(Settings.PREF_PHRASE_PREDICTIONS, Defaults.PREF_PHRASE_PREDICTIONS);
         mShowsPopupHints = prefs.getBoolean(Settings.PREF_SHOW_POPUP_HINTS, Defaults.PREF_SHOW_POPUP_HINTS);
         mShowTldPopupKeys = prefs.getBoolean(Settings.PREF_SHOW_TLD_POPUP_KEYS, Defaults.PREF_SHOW_TLD_POPUP_KEYS);

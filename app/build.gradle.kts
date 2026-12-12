@@ -13,13 +13,14 @@ android {
         applicationId = "dev.nagasricharan.ctrlkee"
         minSdk = 21
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.4.2"
+        versionCode = 8
+        versionName = "1.5.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
         }
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        buildConfigField("boolean", "OTP_SUPPORTED", "false")
     }
 
     buildTypes {
@@ -28,6 +29,13 @@ android {
             isShrinkResources = false
             isDebuggable = false
             isJniDebuggable = false
+        }
+        // Same as release plus OTP codes from SMS / notifications. Declares RECEIVE_SMS and a notification listener, which Google
+        // Play Protect blocks for apps sideloaded from a browser, WhatsApp or a file manager (select countries, incl. India).
+        // So the default release has none of that; install this variant over adb or from a store.
+        create("otp") {
+            initWith(getByName("release"))
+            buildConfigField("boolean", "OTP_SUPPORTED", "true")
         }
         create("nouserlib") { // same as release, but does not allow the user to provide a library
             isMinifyEnabled = true

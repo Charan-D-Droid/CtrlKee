@@ -117,6 +117,8 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             params.baseKeys = baseKeys.flatMap { row -> row.map { it.toKeyParams(params) } }
 
         val allFunctionalKeys = LayoutParser.parseLayout(LayoutType.FUNCTIONAL, params, context)
+        if (!context.prefs().getBoolean(Settings.PREF_SHOW_CTRL_KEY, Defaults.PREF_SHOW_CTRL_KEY))
+            allFunctionalKeys.forEach { row -> row.removeAll { it.label == KeyLabel.CTRL } }
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })

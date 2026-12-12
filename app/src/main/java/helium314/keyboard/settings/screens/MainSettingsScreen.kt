@@ -27,6 +27,9 @@ import helium314.keyboard.latin.utils.NextScreenIcon
 import helium314.keyboard.settings.SearchSettingsScreen
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.settings.initPreview
+import helium314.keyboard.settings.Setting
+import helium314.keyboard.settings.SettingsWithoutKey
+import helium314.keyboard.settings.preferences.LoadGestureLibPreference
 import helium314.keyboard.settings.preferences.Preference
 import helium314.keyboard.latin.utils.previewDark
 import helium314.keyboard.settings.screens.gesturedata.END_DATE_EPOCH_MILLIS
@@ -94,13 +97,10 @@ fun MainSettingsScreen(
                         onClick = onClickGestureTyping,
                         icon = R.drawable.ic_settings_gesture
                     ) { NextScreenIcon() }
-                else // the real gesture screen only exists once the library is loaded, so point new users to the loader
-                    Preference(
-                        name = stringResource(R.string.swipe_setup_title),
-                        description = stringResource(R.string.swipe_setup_summary),
-                        onClick = onClickAdvanced,
-                        icon = R.drawable.ic_settings_gesture
-                    ) { NextScreenIcon() }
+                else // the real gesture screen only exists once the library is loaded: one tap opens the loader (dialog, then file picker)
+                    Setting(ctx, SettingsWithoutKey.LOAD_GESTURE_LIB, R.string.swipe_setup_title, R.string.swipe_setup_summary) {
+                        LoadGestureLibPreference(it)
+                    }.Preference()
                 // we don't even show the menu if data gathering phase ended more than 2 weeks ago
                 if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS)
                     Preference(
