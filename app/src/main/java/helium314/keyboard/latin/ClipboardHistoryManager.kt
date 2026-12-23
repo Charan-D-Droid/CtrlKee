@@ -162,9 +162,9 @@ class ClipboardHistoryManager(
         clipboardDao?.sort()
     }
 
-    // We do not want to update history while user is visualizing it, so we check retention only
+    // We do not want to update history while user is visualizing it, so we trim it only
     // when history is about to be shown
-    fun prepareClipboardHistory() = clipboardDao?.clearOldClips(true)
+    fun prepareClipboardHistory() = clipboardDao?.clearOldClips()
 
     fun getHistorySize() = clipboardDao?.count() ?: 0
 
@@ -214,13 +214,12 @@ class ClipboardHistoryManager(
             KeyboardTypeface.applyToTextView(textView)
             textView.text = (if (isClipSensitive(inputType)) "*".repeat(shortenedContent.length) else shortenedContent)
         }
+        // the chip stays after pasting (until it is old or dismissed with its X)
         val onClickListener = View.OnClickListener {
-            dontShowCurrentSuggestion = true
             if (hasText) latinIME.onTextInput(content.toString())
             else latinIME.onEvent(Event.createSoftwareKeypressEvent(KeyCode.CLIPBOARD_PASTE, 0,
                 Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
             AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, it, HapticEvent.KEY_PRESS)
-            binding.root.isGone = true
         }
         textView.setOnClickListener(onClickListener)
 

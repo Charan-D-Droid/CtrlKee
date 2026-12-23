@@ -7,7 +7,7 @@
 - Telugu in English letters ("Tenglish"): add the language "Telugu (English letters)" in Languages & Layouts
 - One-time codes (OTP) from SMS and email shown as a tappable chip above the keys (in the separate `-otp` build, see below)
 - Next-word prediction and autocorrect
-- Clipboard history
+- Clipboard history: the last 100 copied texts and images, kept after pasting; pin the ones you want to keep forever
 - Emoji
 - Themes
 - One-handed and split modes

@@ -6,7 +6,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
-import android.os.SystemClock
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.core.database.getStringOrNull
@@ -30,9 +29,6 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     var listener: Listener? = null
-
-    // we clean up old clips when a new clip is added, but not too frequently
-    private var lastClearOldClips = 0L
 
     // cache is loaded at start and never dropped
     private val cache = mutableListOf<ClipboardHistoryEntry>().apply {
@@ -133,6 +129,13 @@ class ClipboardDao private constructor(private val db: Database) {
         cache.add(entry)
         cache.sort()
         listener?.onClipInserted(cache.indexOf(entry))
+        trimToLimit()
+    }
+
+    /** keeps the newest [MAX_UNPINNED] unpinned entries (text and images); pinned ones are never removed */
+    private fun trimToLimit() {
+        if (listener != null) return // history is visible, RecyclerView would get out of sync; trimmed on next open
+        delete(entriesOverLimit(cache, MAX_UNPINNED))
     }
 
     private fun updateTimestampAt(index: Int, timestamp: Long) {
@@ -187,18 +190,9 @@ class ClipboardDao private constructor(private val db: Database) {
         entries.forEach { if (it.filename != null) File(clipFilesDir, it.filename).delete() }
     }
 
-    fun clearOldClips(now: Boolean = false) {
-        if (listener != null)
-            return // never clear when clipboard is visible
-        if (!now && lastClearOldClips > SystemClock.elapsedRealtime() - 5 * 1000)
-            return
-
-        lastClearOldClips = SystemClock.elapsedRealtime()
-        val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime ?: 121L
-        if (retentionTime > 120) return
-        val minTime = System.currentTimeMillis() - retentionTime * 60 * 1000L
-        val toRemove = cache.filter { it.timeStamp < minTime && !it.isPinned }
-        delete(toRemove)
+    /** history is kept until it exceeds [MAX_UNPINNED] entries, there is no time limit */
+    fun clearOldClips() {
+        trimToLimit()
     }
 
     fun clearNonPinned() {
@@ -247,6 +241,7 @@ class ClipboardDao private constructor(private val db: Database) {
 
     companion object {
         private const val TAG = "ClipboardDao"
+        const val MAX_UNPINNED = 100
 
         private const val TABLE = "CLIPBOARD"
         // it's possible timestamp is not unique, so we use a separate ID
@@ -298,5 +293,9 @@ class ClipboardDao private constructor(private val db: Database) {
         }
     }
 }
+
+/** the oldest unpinned entries beyond the newest [max] unpinned ones */
+fun entriesOverLimit(entries: List<ClipboardHistoryEntry>, max: Int) =
+    entries.filter { !it.isPinned }.sortedByDescending { it.timeStamp }.drop(max)
 
 class ClipboardContentProvider : FileProvider()

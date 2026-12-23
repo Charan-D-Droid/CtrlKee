@@ -8,7 +8,7 @@ import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 
 /**
- * Adds a detected code to CtrlKee's clipboard history as a PINNED entry, so the retention timer and "clear" never remove it.
+ * Adds a detected code to CtrlKee's clipboard history as a PINNED entry, so the 100-entry limit and "clear" never remove it.
  * Only the code is stored, never the message text. Off with the "Keep OTP codes in clipboard history" setting.
  */
 object OtpClipboard {
