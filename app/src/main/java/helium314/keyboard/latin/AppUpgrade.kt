@@ -43,6 +43,7 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.writeCustomKeyCodes
+import helium314.keyboard.settings.KeyboardPresets
 import helium314.keyboard.settings.screens.colorPrefsAndResIds
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -95,6 +96,15 @@ private object AppUpgrade {
                 if (!file.name.endsWith(USER_DICTIONARY_SUFFIX))
                     file.delete()
             }
+        }
+        // CtrlKee's version codes started at 1, so every update used to run all HeliBoard migrations below again,
+        // which reset the key gaps each time. CtrlKee was forked from 4.2 and needs none of them.
+        if (oldVersion < 1000) {
+            if (oldVersion <= 9) KeyboardPresets.fixKeySpacing(prefs)
+            upgradeToolbarPrefs(prefs)
+            LayoutUtilsCustom.onLayoutFileChanged()
+            prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
+            return
         }
         if (oldVersion <= 1000) { // upgrade old custom layouts name
             val oldShiftSymbolsFile = getCustomLayoutFile("custom.shift_symbols", context)

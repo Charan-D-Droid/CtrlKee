@@ -57,6 +57,13 @@ object KeyboardPresets {
         return json.toString()
     }
 
+    /** Undoes the stretched middle row and the wide key gaps that updates up to 1.5.1 forced on. */
+    fun fixKeySpacing(prefs: SharedPreferences) = prefs.edit {
+        remove(Settings.PREF_STRETCH_SHORT_ROWS)
+        if (prefs.contains(BACKUP_KEY)) keyGapPrefKeys.forEach { putFloat(it, BLACKBERRY_KEY_GAP) }
+        else keyGapPrefKeys.forEach { remove(it) }
+    }
+
     fun apply(context: Context, preset: String) {
         val prefs = context.prefs()
         if (preset == BLACKBERRY) {
@@ -68,7 +75,7 @@ object KeyboardPresets {
                 putString(Settings.PREF_THEME_STYLE, KeyboardTheme.STYLE_MATERIAL)
                 putBoolean(Settings.PREF_THEME_KEY_BORDERS, true)
                 putBoolean(Settings.PREF_SHOW_HINTS, false)
-                putBoolean(Settings.PREF_STRETCH_SHORT_ROWS, true)
+                putBoolean(Settings.PREF_STRETCH_SHORT_ROWS, false)
                 putBoolean(Settings.PREF_FLICK_PREDICTIONS, true)
                 putFloat(Settings.PREF_FONT_SCALE, BLACKBERRY_FONT_SCALE)
                 // BlackBerry toolbar: voice, emoji, settings, text editing, clipboard; emoji and clipboard also next to the suggestions
